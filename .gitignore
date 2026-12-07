@@ -1,0 +1,11 @@
+node_modules/
+assets/dist/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Runtime uploads can contain payment proofs and private store data
+assets/uploads/**
+!assets/uploads/.gitkeep
