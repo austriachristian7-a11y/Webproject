@@ -25,13 +25,26 @@ PHP and MySQL storefront with a Vite-built frontend.
 
 For local Vite development, see [VITE.md](VITE.md).
 
-## Deploy from GitHub
+## Deploy to Railway
 
-1. Push this repository to a private GitHub repository. Never add `.env`, database dumps, or customer uploads to Git.
-2. On the PHP hosting provider, configure the same variables from `.env.example` in its secret/environment settings. Set `APP_BASE_URL` to the public HTTPS site URL.
-3. Provision MySQL and a least-privilege database user. Upload/deploy the PHP source and run `npm ci && npm run build` in the build step; deploy the generated `assets/dist/` directory with the site.
-4. Make `assets/uploads/` writable by PHP and use persistent storage for it. It is intentionally excluded from Git because payment proofs and other uploads may contain private data.
-5. Temporarily set `SETUP_ENABLED=true` in the hosting environment, run `setup.php` using a protected deployment path, capture the generated Owner password, and set it back to `false` immediately.
-6. Enable HTTPS and verify `.htaccess` protections are honored (or configure equivalent rules in the host web server).
+The repository includes a Dockerfile. Railway detects it automatically and builds the Vite frontend plus the PHP/Apache app. See [Railway's Dockerfile guide](https://docs.railway.com/builds/dockerfiles).
 
-GitHub Pages cannot run this PHP/MySQL application; use a host that supports PHP, MySQL/MariaDB, and persistent uploads.
+1. In Railway, create a project and deploy this GitHub repository as a service.
+2. Add a MySQL database to the same Railway project.
+3. In the PHP service's Variables, add these references to the MySQL service (use the dashboard autocomplete to select the MySQL service name):
+
+   ```text
+   DB_HOST=${{MySQL.MYSQLHOST}}
+   DB_PORT=${{MySQL.MYSQLPORT}}
+   DB_NAME=${{MySQL.MYSQLDATABASE}}
+   DB_USER=${{MySQL.MYSQLUSER}}
+   DB_PASS=${{MySQL.MYSQLPASSWORD}}
+   ```
+
+   Railway documents these MySQL variables in its [MySQL guide](https://docs.railway.com/databases/mysql). Set the mail variables from `.env.example` in Railway Variables too. Keep credentials there; do not commit `.env`.
+4. Add a Railway Volume to the PHP service with mount path `/var/www/html/assets/uploads`. Uploaded product images, banners, QR images, and payment proofs need persistent storage. Existing local uploads are not included in Git.
+5. Deploy once and generate a Railway public domain. Set `APP_BASE_URL` to `https://` plus that domain, then redeploy.
+6. Initialize the database: set `SETUP_ENABLED=true`, redeploy, open `https://YOUR-DOMAIN/setup.php`, and save the one-time Owner password. Immediately set `SETUP_ENABLED=false` and redeploy again.
+7. Sign in, configure store/payment settings, and confirm upload and email features after entering your rotated SMTP credentials.
+
+The container listens on Railway's injected `PORT`, and Apache is configured to serve the PHP application from it.

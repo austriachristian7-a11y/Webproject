@@ -31,6 +31,7 @@ load_project_env(__DIR__ . '/.env');
 
 foreach ([
     'DB_HOST' => project_env('DB_HOST', '127.0.0.1'),
+    'DB_PORT' => (int) project_env('DB_PORT', '3306'),
     'DB_NAME' => project_env('DB_NAME', 'northstar_store'),
     'DB_USER' => project_env('DB_USER', 'root'),
     'DB_PASS' => project_env('DB_PASS'),
@@ -50,7 +51,7 @@ function db(): PDO
     static $pdo = null;
     if ($pdo instanceof PDO) return $pdo;
     $pdo = new PDO(
-        'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
+        'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
         DB_USER,
         DB_PASS,
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]

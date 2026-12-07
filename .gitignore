@@ -9,3 +9,4 @@ assets/dist/
 # Runtime uploads can contain payment proofs and private store data
 assets/uploads/**
 !assets/uploads/.gitkeep
+!assets/uploads/.htaccess
