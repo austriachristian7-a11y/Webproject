@@ -15,6 +15,7 @@ RUN docker-php-ext-install pdo_mysql \
 WORKDIR /var/www/html
 COPY . .
 COPY --from=frontend /build/assets/dist ./assets/dist
+COPY assets/uploads/.htaccess /usr/local/share/service-store-uploads.htaccess
 COPY docker/railway-start.sh /usr/local/bin/railway-start
 RUN chmod +x /usr/local/bin/railway-start
 
