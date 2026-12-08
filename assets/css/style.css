@@ -726,6 +726,7 @@ body {
 .market-hero .carousel-item { height: clamp(260px, 29vw, 400px) }
 .market-hero-slide { position: relative; display: flex; align-items: center; height: 100%; overflow: hidden; padding: 34px clamp(28px, 7vw, 100px); color: #fff; background: linear-gradient(110deg,#182b3e 0%,#314d68 58%,#d6aa66 140%) }
 .market-hero-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.market-hero-slide:after { position: absolute; inset: 0; content: ''; pointer-events: none; background: linear-gradient(90deg,#eff6ff40 0%,#eff6ff24 34%,transparent 62%) }
 .hero-essentials { background: linear-gradient(120deg,#18384a,#357168 60%,#d4b15f) }
 .hero-service { background: linear-gradient(120deg,#20364c,#37577b 60%,#a17d61) }
 .market-hero .carousel-control-prev,.market-hero .carousel-control-next { width: 6% }
