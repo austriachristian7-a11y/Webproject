@@ -630,7 +630,7 @@ async function appointmentsPage() {
     } = await api('appointments');
     state.appointments = appointments;
     const admin = isAdminUser();
-    const action = `<button class="btn btn-primary" onclick="openAppointment()">＋ Book appointment</button>`;
+    const action = admin ? '' : `<button class="btn btn-primary" onclick="openAppointment()">＋ Book appointment</button>`;
     return head(admin ? 'Appointments' : 'My appointments', admin ? 'Schedule and manage cleaning or troubleshooting visits.' : 'View your appointments and book a new service.', action) + (admin ? calendar(appointments) : appointmentsMini(appointments)) + (admin ? panel('All scheduled appointments', table(['Customer', 'Service', 'Service type', 'Date', 'Time', 'Address', 'Status', 'Update'], appointments.map(a => `<tr><td>${esc(a.customer)}</td><td>${esc(a.service)}</td><td>${esc(a.service_mode||'Home Service')}</td><td>${esc(a.visit_date)}</td><td>${esc(String(a.visit_time).slice(0,5))}</td><td>${esc(a.address||'—')}</td><td>${badge(a.status)}</td><td><select class="form-select form-select-sm" onchange="updateAppointment(${a.id},this.value)">${['Pending','Confirmed','Completed','Cancelled'].map(x=>`<option ${x===a.status?'selected':''}>${x}</option>`).join('')}</select></td></tr>`).join(''))) : '')
 }
 
