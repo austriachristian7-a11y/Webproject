@@ -689,7 +689,8 @@ try {
     if ($action === 'inventory' && $method === 'POST') {
         require_permission('products.create');
         $sku = clean_text($data['sku'] ?? '', 40);
-        $name = clean_text($data['name'] ?? '');
+        $nameInput = trim((string) ($data['name'] ?? ''));
+        $name = clean_text($nameInput, 160);
         $category = clean_text($data['category'] ?? '', 80);
         $description = clean_text($data['description'] ?? '', 1000);
         $icon = clean_text($data['icon'] ?? '📦', 20);
@@ -697,6 +698,8 @@ try {
         $oldPriceInput = trim((string) ($data['old_price'] ?? ''));
         $oldPrice = $oldPriceInput === '' ? null : (float) $oldPriceInput;
         $stock = (int) ($data['stock'] ?? 0);
+        if (mb_strlen($nameInput) > 160)
+            json_response(['error' => 'Product name must be 160 characters or fewer.'], 422);
         if ($sku === '' || $name === '' || $category === '' || $price < 0 || ($oldPrice !== null && ($oldPrice <= $price || $oldPrice < 0)) || $stock < 0)
             json_response(['error' => 'Complete the product fields with valid price and stock.'], 422);
         $imagePath = null;
