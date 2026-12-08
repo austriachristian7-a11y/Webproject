@@ -59,7 +59,7 @@ try {
         $orderId = (int)($_GET['id'] ?? 0);
         $stmt = $pdo->prepare('SELECT o.user_id,p.proof_path FROM payment_submissions p JOIN orders o ON o.id=p.order_id WHERE o.id=?'); $stmt->execute([$orderId]); $proof = $stmt->fetch();
         if (!$proof) json_response(['error'=>'Proof not found.'],404);
-        $privateRoot = dirname(__DIR__,2) . DIRECTORY_SEPARATOR . 'ServiceStorePrivate' . DIRECTORY_SEPARATOR . 'payment-proofs';
+        $privateRoot = __DIR__ . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'private-payment-proofs';
         $file = $privateRoot . DIRECTORY_SEPARATOR . basename((string)$proof['proof_path']);
         if (!is_file($file)) json_response(['error'=>'Proof file is unavailable.'],404);
         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file) ?: 'application/octet-stream';
@@ -108,7 +108,7 @@ try {
         if($reference===''||!preg_match('/^\d+(?:\.\d{1,2})?$/',(string)($_POST['amount_paid']??''))||(int)round($amount*100)!==(int)round((float)$order['total']*100)||!isset($_FILES['proof'])||$_FILES['proof']['error']!==UPLOAD_ERR_OK)json_response(['error'=>'Enter a reference, exact order amount, payment date, and replacement proof.'],422);
         $date=DateTime::createFromFormat('!Y-m-d\TH:i',$when);if(!$date||$date->format('Y-m-d\TH:i')!==$when)json_response(['error'=>'Enter the payment date and time.'],422);
         $file=$_FILES['proof'];$mime=(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);if($file['size']>5*1024*1024||!in_array($mime,['image/jpeg','image/png','application/pdf'],true))json_response(['error'=>'Proof must be JPG, PNG, or PDF up to 5 MB.'],422);
-        $dir=dirname(__DIR__,2).DIRECTORY_SEPARATOR.'ServiceStorePrivate'.DIRECTORY_SEPARATOR.'payment-proofs';if(!is_dir($dir)&&!mkdir($dir,0750,true)&&!is_dir($dir))json_response(['error'=>'Private proof storage is unavailable.'],500);
+        $dir=__DIR__ . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'private-payment-proofs';if(!is_dir($dir)&&!mkdir($dir,0750,true)&&!is_dir($dir))json_response(['error'=>'Private proof storage is unavailable.'],500);
         $ext=['image/jpeg'=>'jpg','image/png'=>'png','application/pdf'=>'pdf'][$mime];$name=bin2hex(random_bytes(24)).'.'.$ext;if(!move_uploaded_file($file['tmp_name'],$dir.DIRECTORY_SEPARATOR.$name))json_response(['error'=>'Could not save replacement proof.'],500);
         $duplicate=$pdo->prepare('SELECT COUNT(*) FROM payment_submissions WHERE LOWER(reference_number)=LOWER(?) AND order_id<>?');$duplicate->execute([$reference,$orderId]);
         $old=$pdo->prepare('SELECT proof_path,reference_number FROM payment_submissions WHERE order_id=?');$old->execute([$orderId]);$oldRow=$old->fetch();$oldName=$oldRow['proof_path']??null;
@@ -117,7 +117,7 @@ try {
         if($isDuplicate)$pdo->prepare('UPDATE payment_submissions SET duplicate_reference=1 WHERE LOWER(reference_number)=LOWER(?)')->execute([$reference]);
         if(is_array($oldRow)&&strcasecmp((string)$oldRow['reference_number'],$reference)!==0){$remaining=$pdo->prepare('SELECT COUNT(*) FROM payment_submissions WHERE LOWER(reference_number)=LOWER(?)');$remaining->execute([$oldRow['reference_number']]);if((int)$remaining->fetchColumn()<=1)$pdo->prepare('UPDATE payment_submissions SET duplicate_reference=0 WHERE LOWER(reference_number)=LOWER(?)')->execute([$oldRow['reference_number']]);}
         $pdo->prepare("UPDATE orders SET status='Pending verification',payment_status='Awaiting confirmation' WHERE id=?")->execute([$orderId]);
-        if(is_string($oldName)&&$oldName!==$name){$oldFile=dirname(__DIR__,2).DIRECTORY_SEPARATOR.'ServiceStorePrivate'.DIRECTORY_SEPARATOR.'payment-proofs'.DIRECTORY_SEPARATOR.basename($oldName);if(is_file($oldFile))unlink($oldFile);}
+        if(is_string($oldName)&&$oldName!==$name){$oldFile=__DIR__ . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'private-payment-proofs'.DIRECTORY_SEPARATOR.basename($oldName);if(is_file($oldFile))unlink($oldFile);}
         audit_activity($pdo,'Resubmitted payment proof','Order',$orderId);json_response(['ok'=>true]);
     }
     if ($action === 'security-2fa' && $method === 'GET') {
@@ -585,7 +585,7 @@ try {
                 $total += (float) $product['price'] * $quantity;
             }
             if ((int)round(((float)$amountInput)*100)!==(int)round($total*100)) { $pdo->rollBack(); json_response(['error'=>'The amount paid must match the order total exactly.'],422); }
-            $proofDir=dirname(__DIR__,2).DIRECTORY_SEPARATOR.'ServiceStorePrivate'.DIRECTORY_SEPARATOR.'payment-proofs';
+            $proofDir=__DIR__ . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'private-payment-proofs';
             if (!is_dir($proofDir) && !mkdir($proofDir,0750,true) && !is_dir($proofDir)) { $pdo->rollBack(); json_response(['error'=>'Private proof storage is unavailable.'],500); }
             $extension=['image/jpeg'=>'jpg','image/png'=>'png','application/pdf'=>'pdf'][$proofMime]; $proofName=bin2hex(random_bytes(24)).'.'.$extension;
             if (!move_uploaded_file($proof['tmp_name'],$proofDir.DIRECTORY_SEPARATOR.$proofName)) { $pdo->rollBack(); json_response(['error'=>'Could not save payment proof.'],500); }
