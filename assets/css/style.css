@@ -726,15 +726,8 @@ body {
 .market-hero .carousel-item { height: clamp(260px, 29vw, 400px) }
 .market-hero-slide { position: relative; display: flex; align-items: center; height: 100%; overflow: hidden; padding: 34px clamp(28px, 7vw, 100px); color: #fff; background: linear-gradient(110deg,#182b3e 0%,#314d68 58%,#d6aa66 140%) }
 .market-hero-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
-.market-hero-slide:after { position: absolute; inset: 0; content: ''; background: linear-gradient(90deg,#102235dc 0%,#102235a8 45%,transparent 100%) }
-.market-hero-copy { position: relative; z-index: 1; max-width: 570px; text-shadow: 0 1px 3px #0004 }
-.market-hero-copy > span { color: #f8cb75; font-size: 10px; font-weight: 800; letter-spacing: 1.8px }
-.market-hero-copy h1 { margin: 12px 0 9px; font: 800 clamp(26px,4vw,44px)/1.1 Manrope,sans-serif; letter-spacing: -1.3px }
-.market-hero-copy p { margin-bottom: 18px; color: #edf2f6; font-size: 14px }
-.market-hero-copy .btn { border-color: #f4b63b; color: #142538; font-size: 12px; font-weight: 800; text-shadow: none }
 .hero-essentials { background: linear-gradient(120deg,#18384a,#357168 60%,#d4b15f) }
 .hero-service { background: linear-gradient(120deg,#20364c,#37577b 60%,#a17d61) }
-.hero-orbit { position: absolute; right: 13%; color: #ffffff27; font: 300 220px Manrope,sans-serif }
 .market-hero .carousel-control-prev,.market-hero .carousel-control-next { width: 6% }
 .market-section { margin: 0 0 22px; padding: 18px; border: 1px solid #e4e9ee; border-radius: 5px; background: #fff; box-shadow: 0 2px 8px #1a2b3b0a }
 .market-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px }
@@ -810,9 +803,6 @@ body {
   .market-hero { margin-bottom: 12px }
   .market-hero .carousel-item { height: 250px }
   .market-hero-slide { padding: 25px 34px }
-  .market-hero-copy h1 { font-size: 27px }
-  .market-hero-copy p { max-width: 240px; font-size: 11px }
-  .market-hero-copy > span { font-size: 8px }
   .market-section { margin-bottom: 12px; padding: 12px }
   .market-section-heading h2 { font-size: 15px }
   .market-category-grid { gap: 8px }
