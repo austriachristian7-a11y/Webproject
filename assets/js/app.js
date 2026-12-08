@@ -1024,7 +1024,7 @@ function openAppointment() {
 }
 
 function openProduct() {
-    openModal('Add a product', field('SKU', 'sku') + field('Product name', 'name') + field('Category', 'category', 'text', true, 'maxlength="80" placeholder="For example: Graphics Cards"') + field('Description', 'description') + field('Price', 'price', 'number', true, 'step="0.01" min="0"') + field('Previous price (optional, for a deal)', 'old_price', 'number', false, 'step="0.01" min="0"') + field('Stock', 'stock', 'number', true, 'min="0"') + field('Product picture (JPG, PNG, or WebP; up to 5 MB)', 'image', 'file', false, 'accept="image/jpeg,image/png,image/webp"') + field('Icon / emoji fallback', 'icon', 'text', false, 'value="📦"'), 'Add product', async (v, form) => {
+    openModal('Add a product', field('SKU', 'sku') + field('Product name', 'name', 'text', true, 'maxlength="160"') + field('Category', 'category', 'text', true, 'maxlength="80" placeholder="For example: Graphics Cards"') + field('Description', 'description') + field('Price', 'price', 'number', true, 'step="0.01" min="0"') + field('Previous price (optional, for a deal)', 'old_price', 'number', false, 'step="0.01" min="0"') + field('Stock', 'stock', 'number', true, 'min="0"') + field('Product picture (JPG, PNG, or WebP; up to 5 MB)', 'image', 'file', false, 'accept="image/jpeg,image/png,image/webp"') + field('Icon / emoji fallback', 'icon', 'text', false, 'value="📦"'), 'Add product', async (v, form) => {
         await api('inventory', {
             method: 'POST',
             body: new FormData(form)
