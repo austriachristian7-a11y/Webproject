@@ -10,7 +10,8 @@ RUN npm run build
 FROM php:8.3-apache
 
 RUN docker-php-ext-install pdo_mysql \
-    && a2enmod rewrite headers
+    && for mpm in mpm_event mpm_worker; do a2dismod "$mpm" 2>/dev/null || true; done \
+    && a2enmod mpm_prefork rewrite headers
 
 WORKDIR /var/www/html
 COPY . .
