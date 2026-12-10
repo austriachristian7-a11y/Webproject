@@ -85,7 +85,7 @@ try {
         if (!$payment || $payment['status']!=='Pending verification') json_response(['error'=>'This payment is no longer waiting for review.'],409);
         if ($decision==='approve') {
             if ((int)($payment['duplicate_reference']??0)===1) json_response(['error'=>'This reference is flagged as a duplicate. Ask the customer for a unique payment reference before approval.'],409);
-            $pdo->prepare("UPDATE orders SET status='Processing',payment_status='Paid' WHERE id=?")->execute([$orderId]);
+            $pdo->prepare("UPDATE orders SET status='Processing',payment_status='Paid',paid_at=NOW() WHERE id=?")->execute([$orderId]);
             $pdo->prepare('UPDATE payment_submissions SET verified_by=?,verified_at=NOW(),rejection_reason=NULL WHERE order_id=?')->execute([$actor['id'],$orderId]);
             audit_activity($pdo,'Approved manual payment','Order',$orderId,'Reference '.$payment['reference_number']);
             $sent=false;try{email_paid_order($pdo,$orderId);$sent=true;}catch(Throwable $mailError){error_log('Manual payment approval email failed: '.$mailError->getMessage());}
@@ -492,18 +492,18 @@ try {
         if (!in_array($period, ['7d', '30d', '12m'], true))
             $period = '7d';
         $summary = [
-            'today_sales' => $canViewSales ? (float) $pdo->query("SELECT COALESCE(SUM(total),0) FROM orders WHERE payment_status='Paid' AND DATE(created_at)=CURRENT_DATE")->fetchColumn() : null,
+            'today_sales' => $canViewSales ? (float) $pdo->query("SELECT COALESCE(SUM(total),0) FROM orders WHERE payment_status='Paid' AND paid_at>=CURRENT_DATE AND paid_at<DATE_ADD(CURRENT_DATE,INTERVAL 1 DAY)")->fetchColumn() : null,
             'total_orders' => (int) $pdo->query('SELECT COUNT(*) FROM orders')->fetchColumn(),
             'pending_orders' => (int) $pdo->query("SELECT COUNT(*) FROM orders WHERE status='Processing'")->fetchColumn(),
             'low_stock' => (int) $pdo->query('SELECT COUNT(*) FROM products WHERE active=1 AND stock<10')->fetchColumn(),
             'new_customers' => (int) $pdo->query("SELECT COUNT(*) FROM users WHERE role='Customer' AND DATE(created_at)=CURRENT_DATE")->fetchColumn()
         ];
         if ($period === '12m') {
-            $sql = "SELECT DATE_FORMAT(created_at,'%Y-%m-01') AS day,SUM(total) AS sales FROM orders WHERE payment_status='Paid' AND created_at>=DATE_SUB(CURRENT_DATE,INTERVAL 11 MONTH) GROUP BY DATE_FORMAT(created_at,'%Y-%m') ORDER BY day";
+            $sql = "SELECT DATE_FORMAT(paid_at,'%Y-%m-01') AS day,SUM(total) AS sales FROM orders WHERE payment_status='Paid' AND paid_at>=DATE_SUB(CURRENT_DATE,INTERVAL 11 MONTH) GROUP BY DATE_FORMAT(paid_at,'%Y-%m') ORDER BY day";
             $chartFormat = 'month';
         } else {
             $days = $period === '30d' ? 30 : 7;
-            $sql = "SELECT DATE(created_at) AS day,SUM(total) AS sales FROM orders WHERE payment_status='Paid' AND created_at>=DATE_SUB(CURRENT_DATE,INTERVAL " . ($days - 1) . " DAY) GROUP BY DATE(created_at) ORDER BY day";
+            $sql = "SELECT DATE(paid_at) AS day,SUM(total) AS sales FROM orders WHERE payment_status='Paid' AND paid_at>=DATE_SUB(CURRENT_DATE,INTERVAL " . ($days - 1) . " DAY) GROUP BY DATE(paid_at) ORDER BY day";
             $chartFormat = 'day';
         }
         $salesRows = $pdo->query($sql)->fetchAll();
