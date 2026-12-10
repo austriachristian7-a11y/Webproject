@@ -157,6 +157,17 @@ function ensureMarketplaceShell() {
         state.storeMode = 'all';
         await go('store');
     });
+    $('#marketCategorySelect').addEventListener('change', async e => {
+        state.storeCategory = e.currentTarget.value || 'All';
+        state.productSearch = $('#marketSearchInput').value.trim();
+        state.storeMode = 'all';
+        if (state.page !== 'store') {
+            await go('store');
+            return;
+        }
+        updateStoreListing();
+        $('#marketResults')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     $('#marketSearchInput').addEventListener('input', e => {
         if (state.page === 'store') {
             state.productSearch = e.target.value;
