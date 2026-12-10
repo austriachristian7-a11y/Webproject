@@ -494,7 +494,7 @@ try {
         $summary = [
             'today_sales' => $canViewSales ? (float) $pdo->query("SELECT COALESCE(SUM(total),0) FROM orders WHERE payment_status='Paid' AND paid_at>=CURRENT_DATE AND paid_at<DATE_ADD(CURRENT_DATE,INTERVAL 1 DAY)")->fetchColumn() : null,
             'total_orders' => (int) $pdo->query('SELECT COUNT(*) FROM orders')->fetchColumn(),
-            'pending_orders' => (int) $pdo->query("SELECT COUNT(*) FROM orders WHERE status='Processing'")->fetchColumn(),
+            'pending_orders' => (int) $pdo->query("SELECT COUNT(*) FROM orders WHERE status='Pending verification'")->fetchColumn(),
             'low_stock' => (int) $pdo->query('SELECT COUNT(*) FROM products WHERE active=1 AND stock<10')->fetchColumn(),
             'new_customers' => (int) $pdo->query("SELECT COUNT(*) FROM users WHERE role='Customer' AND DATE(created_at)=CURRENT_DATE")->fetchColumn()
         ];
