@@ -131,6 +131,7 @@ CREATE TABLE IF NOT EXISTS orders (
   billing_address TEXT NOT NULL,
   payment_method VARCHAR(40) NOT NULL DEFAULT 'Not recorded',
   payment_status VARCHAR(32) NOT NULL DEFAULT 'Not recorded',
+  paid_at DATETIME DEFAULT NULL,
   stock_released TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users(id)
