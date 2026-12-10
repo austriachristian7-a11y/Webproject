@@ -683,7 +683,9 @@ try {
         json_response(['ok' => true]);
     }
     if ($action === 'inventory' && $method === 'GET') {
-        require_permission('inventory.view');
+        $inventoryUser = require_user();
+        if (!has_permission($inventoryUser, 'inventory.view') && !has_permission($inventoryUser, 'products.view'))
+            json_response(['error' => 'Your account does not have permission to view the product catalog.'], 403);
         json_response(['products' => $pdo->query('SELECT id,sku,name,category,description,icon,image_path,price,old_price,stock FROM products WHERE active=1 ORDER BY id')->fetchAll()]);
     }
     if ($action === 'inventory' && $method === 'POST') {
