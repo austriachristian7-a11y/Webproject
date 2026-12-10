@@ -98,6 +98,10 @@ function db(): PDO
     if($billingAddressColumn && stripos((string)$billingAddressColumn['Type'],'text')===false)$pdo->exec("ALTER TABLE orders MODIFY billing_address TEXT NOT NULL");
     $paymentStatusColumn=$pdo->query("SHOW COLUMNS FROM orders LIKE 'payment_status'")->fetch();
     if($paymentStatusColumn && preg_match('/^varchar\((\d+)\)/i',(string)$paymentStatusColumn['Type'],$match) && (int)$match[1]<32)$pdo->exec("ALTER TABLE orders MODIFY payment_status VARCHAR(32) NOT NULL DEFAULT 'Not recorded'");
+    $orderColumns = $pdo->query('SHOW COLUMNS FROM orders')->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array('paid_at', $orderColumns, true)) $pdo->exec('ALTER TABLE orders ADD paid_at DATETIME DEFAULT NULL AFTER payment_status');
+    // Backfill existing paid orders with the payment review time where available.
+    $pdo->exec("UPDATE orders o LEFT JOIN payment_submissions p ON p.order_id=o.id SET o.paid_at=COALESCE(p.verified_at,o.created_at) WHERE o.payment_status='Paid' AND o.paid_at IS NULL");
     return $pdo;
 }
 
